@@ -1,0 +1,9 @@
+.vs/
+bin/
+obj/
+*.user
+*.VC.db
+*.VC.opendb
+build.log
+REF/
+publish_github.bat
