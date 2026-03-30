@@ -7,3 +7,9 @@ obj/
 build.log
 REF/
 publish_github.bat
+cleanup_repo.bat
+cleanup_repo.ps1
+dumpbin.bat
+clone_refs.ps1
+README写法格式参考.md
+tests/

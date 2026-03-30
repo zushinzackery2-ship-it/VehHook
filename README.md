@@ -4,7 +4,7 @@
 
 **Windows x64 VEH Hook DLL，提供 PageGuard 与 Debug Register 双后端**
 
-*Vectored Exception Handling | PageGuard | Hardware Breakpoint | C API | Tests Included*
+*Vectored Exception Handling | PageGuard | Hardware Breakpoint | C API*
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%20x64-lightgrey?style=flat-square)
 ![Toolchain](https://img.shields.io/badge/Toolchain-MSVC%20VS2022-blue?style=flat-square)
@@ -47,7 +47,6 @@
 | **批量管理** | 支持查询当前 `PG / DR` hook 数量，并支持按模式或全量一键清理 |
 | **参数归一化与校验** | 自动处理默认选项，并拒绝非法选项组合和重复冲突 hook |
 | **线程安全内部状态** | `HookManager` 使用 `shared_mutex` 管理全局 hook 表；异常路径与后端状态已做收敛 |
-| **稳定测试** | 测试使用运行时生成的独立可执行 stub，避免 `PageGuard` 场景受编译器函数布局影响 |
 | **工程拆分清晰** | `HookManager` 生命周期、配置校验、批量操作、异常分发已分文件拆分，便于维护 |
 
 ---
@@ -138,17 +137,6 @@ counts.Size = sizeof(counts);
 
 - `bin\Release\x64\VehHook.dll`
 - `bin\Release\x64\VehHook.lib`
-- `bin\Release\x64\VehHook.Tests.exe`
-
-### 运行测试
-
-```powershell
-.\bin\Release\x64\VehHook.Tests.exe
-```
-
-成功标准：
-
-- 进程退出码为 `0`
 
 ---
 
@@ -314,14 +302,6 @@ HookManager
     └─ DebugRegisterBackend*.cpp        # DR 后端、上下文刷新、线程状态管理
 ```
 
-当前测试侧采用运行时生成的独立可执行 stub：
-
-- `TestStubs.cpp`
-- `TestHookScenarios.cpp`
-- `TestManagementScenarios.cpp`
-
-这样可以避免测试结果受编译器函数页布局影响，尤其是 `PageGuard` 场景。
-
 ---
 
 ## 目录结构
@@ -344,33 +324,9 @@ VehHook/
 │           ├── HookManagerConfiguration.cpp
 │           ├── HookManagerBulkOperations.cpp
 │           └── PageGuardBackend.cpp
-├── tests/
-│   └── VehHook.Tests/
-│       ├── main.cpp
-│       ├── TestScenarios.h
-│       ├── TestHookScenarios.cpp
-│       ├── TestManagementScenarios.cpp
-│       ├── TestStubs.cpp
-│       └── TestStubs.h
-├── REF/                               # 参考实现仓库，仅供设计/调试对照
 ├── build.bat
 └── VehHook.sln
 ```
-
----
-
-## 当前测试覆盖
-
-当前测试会验证：
-
-- `PageGuard` 正常命中与 detour 跳转
-- `Debug Register` 正常命中与 detour 跳转
-- 非法选项组合校验
-- 重复 hook 冲突检测
-- `GetHookCounts()` 统计正确性
-- `ClearHooksByMode()` 行为正确性
-- `ClearAllHooks()` 行为正确性
-- 非法批量清理模式的失败返回
 
 ---
 
