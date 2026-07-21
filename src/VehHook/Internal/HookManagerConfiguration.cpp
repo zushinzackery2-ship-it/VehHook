@@ -110,6 +110,8 @@ namespace vehhook
         hook.TargetThreadId = options.TargetThreadId;
         hook.UserData = options.UserData;
         hook.IsEnabled = false;
+        hook.IsSnapshot = false;
+        hook.SnapshotOptions = {};
 
         if (hook.TriggerMode == VEHHOOK_TRIGGER_MODE_DEBUG_REGISTER && !hook.AppliesToAllThreads() && hook.TargetThreadId == 0)
         {

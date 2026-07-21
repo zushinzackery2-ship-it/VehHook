@@ -42,6 +42,7 @@
 | 能力 | 说明 |
 |:-----|:-----|
 | **双后端** | 同时支持 `PageGuard` 与 `Debug Register` 两种 VEH hook 触发方式 |
+| **单帧快照** | HW 执行断点命中时保存完整 x64 `CONTEXT`，并安全采样固定地址或寄存器相对内存 |
 | **C ABI 导出** | `include/VehHook/VehHook.h` 提供纯 C ABI，便于 C/C++/其他语言绑定 |
 | **清晰生命周期** | 提供 `Create / Enable / Disable / Remove / Clear / Shutdown` 完整管理链路 |
 | **批量管理** | 支持查询当前 `PG / DR` hook 数量，并支持按模式或全量一键清理 |
@@ -57,7 +58,7 @@
 |:-----|:----|:-----|
 | **初始化 / 版本** | `VehHook_Initialize()` | 初始化库并安装 VEH 处理器 |
 |  | `VehHook_Shutdown()` | 清空状态并卸载 VEH 处理器 |
-|  | `VehHook_GetVersion()` | 返回版本号（当前为 `0x00010000u`） |
+|  | `VehHook_GetVersion()` | 返回版本号（当前为 `0x00020000u`） |
 |  | `VehHook_GetLastErrorMessage()` | 返回最近一次错误消息 |
 | **配置** | `VehHook_GetDefaultOptions()` | 获取默认 `VEHHOOK_OPTIONS` |
 | **单点生命周期** | `VehHook_CreateHook()` | 创建 hook 记录 |
@@ -69,6 +70,8 @@
 | **批量管理** | `VehHook_ClearAllHooks()` | 一键清理全部 hook，但保持库已初始化 |
 |  | `VehHook_ClearHooksByMode()` | 一键清理指定模式的 hook（`PG` 或 `DR`） |
 | **DR 同步** | `VehHook_RefreshDebugRegisterHooks()` | 主动刷新 `DR` hook 到线程上下文 |
+| **单帧快照** | `VehHook_CreateSnapshotHook()` | 为一个明确线程安装一次性 HW 执行断点快照 |
+|  | `VehHook_GetSnapshot()` | 轮询并读取命中后发布的不可变快照 |
 
 ---
 
@@ -110,6 +113,46 @@ counts.Size = sizeof(counts);
 - `EnabledPageGuardHookCount`
 - `DebugRegisterHookCount`
 - `EnabledDebugRegisterHookCount`
+
+### `VEHHOOK_SNAPSHOT_OPTIONS`
+
+快照支持最多 8 个内存区、单区最多 4096 字节、总计最多 16384 字节。每个内存区可使用：
+
+- `VEHHOOK_MEMORY_ADDRESS_MODE_ABSOLUTE`：采样固定地址。
+- `VEHHOOK_MEMORY_ADDRESS_MODE_REGISTER_RELATIVE`：按命中现场寄存器加有符号偏移采样，例如 `RSP + 0` 或 `RCX + 0x30`。
+
+不可读、Guard、NoAccess、地址溢出和复制异常都会记录到对应 `VEHHOOK_MEMORY_CAPTURE.Status`，不会让整次快照失败。
+
+### 单帧快照示例
+
+```cpp
+VEHHOOK_OPTIONS hookOptions = {};
+VehHook_GetDefaultOptions(&hookOptions);
+hookOptions.TriggerMode = VEHHOOK_TRIGGER_MODE_DEBUG_REGISTER;
+hookOptions.TargetThreadId = targetThreadId;
+
+VEHHOOK_SNAPSHOT_OPTIONS snapshotOptions = {};
+snapshotOptions.Size = sizeof(snapshotOptions);
+snapshotOptions.MemoryRangeCount = 1;
+snapshotOptions.MemoryRanges[0].AddressMode = VEHHOOK_MEMORY_ADDRESS_MODE_REGISTER_RELATIVE;
+snapshotOptions.MemoryRanges[0].Register = VEHHOOK_REGISTER_RCX;
+snapshotOptions.MemoryRanges[0].Offset = 0;
+snapshotOptions.MemoryRanges[0].Size = 256;
+
+VEHHOOK_HANDLE handle = nullptr;
+VehHook_CreateSnapshotHook(targetAddress, &hookOptions, &snapshotOptions, &handle);
+
+VEHHOOK_SNAPSHOT snapshot = {};
+snapshot.Size = sizeof(snapshot);
+if (VehHook_GetSnapshot(handle, &snapshot) == VEHHOOK_STATUS_SUCCESS)
+{
+    /* snapshot.Context / snapshot.Memory */
+}
+
+VehHook_RemoveHook(handle);
+```
+
+快照命中后立即清除命中线程的对应 DR 槽，目标指令照常执行，不跳 detour。结果可重复读取，直到 `VehHook_RemoveHook()`、批量清理或 `VehHook_Shutdown()`。
 
 ---
 

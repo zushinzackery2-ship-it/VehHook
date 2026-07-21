@@ -13,3 +13,9 @@ dumpbin.bat
 clone_refs.ps1
 README写法格式参考.md
 tests/
+.auto-index-mcp/
+!tests/
+tests/*
+!tests/SnapshotIntegration/
+!tests/SnapshotIntegration/SnapshotIntegration.cpp
+!tests/SnapshotIntegration/SnapshotIntegration.vcxproj

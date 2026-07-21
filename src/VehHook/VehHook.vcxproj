@@ -98,6 +98,7 @@
     <ClInclude Include="Internal\HookManager.h" />
     <ClInclude Include="Internal\HookRecord.h" />
     <ClInclude Include="Internal\PageGuardBackend.h" />
+    <ClInclude Include="Internal\SnapshotCapture.h" />
     <ClInclude Include="Internal\ThreadUtilities.h" />
     <ClInclude Include="Internal\Win32Helpers.h" />
     <ClInclude Include="pch.h" />
@@ -112,7 +113,9 @@
     <ClCompile Include="Internal\HookManagerBulkOperations.cpp" />
     <ClCompile Include="Internal\HookManagerConfiguration.cpp" />
     <ClCompile Include="Internal\HookManagerLifecycle.cpp" />
+    <ClCompile Include="Internal\HookManagerSnapshot.cpp" />
     <ClCompile Include="Internal\PageGuardBackend.cpp" />
+    <ClCompile Include="Internal\SnapshotCapture.cpp" />
     <ClCompile Include="Internal\ThreadUtilities.cpp" />
     <ClCompile Include="Internal\Win32Helpers.cpp" />
     <ClCompile Include="pch.cpp">

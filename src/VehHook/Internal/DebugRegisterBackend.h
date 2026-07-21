@@ -15,11 +15,19 @@ namespace vehhook
         void Shutdown();
 
         bool HandleSingleStep(PEXCEPTION_POINTERS exceptionPointers);
+        VEHHOOK_STATUS GetSnapshot(const HookRecord& hook, VEHHOOK_SNAPSHOT& snapshot) const;
 
     private:
         struct ThreadDebugState
         {
             std::array<HookRecord*, 4> SlotOwners;
+        };
+
+        struct SnapshotState
+        {
+            std::atomic<uint32_t> Ready;
+            uint32_t Sequence;
+            VEHHOOK_SNAPSHOT Snapshot;
         };
 
         static DWORD WINAPI CurrentThreadRefreshWorker(LPVOID parameter);
@@ -39,6 +47,7 @@ namespace vehhook
 
         std::vector<HookRecord*> enabledHooks_;
         std::unordered_map<DWORD, ThreadDebugState> threadStates_;
+        std::unordered_map<const HookRecord*, std::unique_ptr<SnapshotState>> snapshots_;
         mutable std::shared_mutex mutex_;
     };
 }

@@ -22,6 +22,8 @@ namespace vehhook
         VEHHOOK_STATUS ClearAllHooks();
         VEHHOOK_STATUS ClearHooksByMode(VEHHOOK_TRIGGER_MODE triggerMode);
         VEHHOOK_STATUS RefreshDebugRegisterHooks();
+        VEHHOOK_STATUS CreateSnapshotHook(void* targetAddress, const VEHHOOK_OPTIONS* options, const VEHHOOK_SNAPSHOT_OPTIONS* snapshotOptions, VEHHOOK_HANDLE* outHandle);
+        VEHHOOK_STATUS GetSnapshot(VEHHOOK_HANDLE hookHandle, VEHHOOK_SNAPSHOT& snapshot) const;
         LONG DispatchException(PEXCEPTION_POINTERS exceptionPointers);
 
     private:

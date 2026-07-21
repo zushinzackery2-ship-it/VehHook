@@ -36,6 +36,9 @@
     <ClInclude Include="Internal\PageGuardBackend.h">
       <Filter>Header Files\Internal</Filter>
     </ClInclude>
+    <ClInclude Include="Internal\SnapshotCapture.h">
+      <Filter>Header Files\Internal</Filter>
+    </ClInclude>
     <ClInclude Include="Internal\ThreadUtilities.h">
       <Filter>Header Files\Internal</Filter>
     </ClInclude>
@@ -74,7 +77,13 @@
     <ClCompile Include="Internal\HookManagerLifecycle.cpp">
       <Filter>Source Files\Internal</Filter>
     </ClCompile>
+    <ClCompile Include="Internal\HookManagerSnapshot.cpp">
+      <Filter>Source Files\Internal</Filter>
+    </ClCompile>
     <ClCompile Include="Internal\PageGuardBackend.cpp">
+      <Filter>Source Files\Internal</Filter>
+    </ClCompile>
+    <ClCompile Include="Internal\SnapshotCapture.cpp">
       <Filter>Source Files\Internal</Filter>
     </ClCompile>
     <ClCompile Include="Internal\ThreadUtilities.cpp">

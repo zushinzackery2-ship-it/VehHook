@@ -93,6 +93,20 @@ VEHHOOK_STATUS WINAPI VehHook_RefreshDebugRegisterHooks(void)
     return NormalizeStatus(vehhook::HookManager::Instance().RefreshDebugRegisterHooks());
 }
 
+VEHHOOK_STATUS WINAPI VehHook_CreateSnapshotHook(void* targetAddress, const VEHHOOK_OPTIONS* options, const VEHHOOK_SNAPSHOT_OPTIONS* snapshotOptions, VEHHOOK_HANDLE* outHandle)
+{
+    return NormalizeStatus(vehhook::HookManager::Instance().CreateSnapshotHook(targetAddress, options, snapshotOptions, outHandle));
+}
+
+VEHHOOK_STATUS WINAPI VehHook_GetSnapshot(VEHHOOK_HANDLE hookHandle, VEHHOOK_SNAPSHOT* outSnapshot)
+{
+    if (outSnapshot == nullptr)
+    {
+        return vehhook::SetLastError(VEHHOOK_STATUS_INVALID_ARGUMENT, L"The snapshot output pointer is null.");
+    }
+    return NormalizeStatus(vehhook::HookManager::Instance().GetSnapshot(hookHandle, *outSnapshot));
+}
+
 uint32_t WINAPI VehHook_GetVersion(void)
 {
     return VEHHOOK_VERSION;

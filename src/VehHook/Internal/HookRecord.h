@@ -13,6 +13,8 @@ namespace vehhook
         uint32_t TargetThreadId;
         void* UserData;
         bool IsEnabled;
+        bool IsSnapshot;
+        VEHHOOK_SNAPSHOT_OPTIONS SnapshotOptions;
 
         bool AppliesToAllThreads() const
         {

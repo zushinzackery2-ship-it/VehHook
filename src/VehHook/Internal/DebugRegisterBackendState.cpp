@@ -123,6 +123,14 @@ namespace vehhook
 
         for (HookRecord* hook : enabledHooks_)
         {
+            if (hook->IsSnapshot)
+            {
+                const auto snapshotIt = snapshots_.find(hook);
+                if (snapshotIt != snapshots_.end() && snapshotIt->second->Ready.load(std::memory_order_acquire) != 0)
+                {
+                    continue;
+                }
+            }
             if (hook->AppliesToAllThreads() || hook->TargetThreadId == threadId)
             {
                 hooks.push_back(hook);
